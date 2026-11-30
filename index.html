@@ -67,7 +67,7 @@
       <input type="file" id="import-file-input" accept=".json" hidden onchange="handleFileImport(event)">
       <button class="btn btn-secondary" onclick="document.getElementById('import-file-input').click()">Import JSON</button>
       <button class="btn btn-secondary" onclick="exportDataToJSON()">Export</button>
-      <button class="btn btn-secondary" onclick="openSyncModal()">☁ Sync & Feed</button>
+      <button class="btn btn-secondary" onclick="openSyncModal()">☁ Sync</button>
     </div>
   </header>
   <div class="kpi-grid">
@@ -79,24 +79,16 @@
   <nav class="tabs-nav">
     <button class="tab-btn active" onclick="switchTab('holdings')">Holdings</button><button class="tab-btn" onclick="switchTab('queue')">Queue</button><button class="tab-btn" onclick="switchTab('targets')">Targets</button><button class="tab-btn" onclick="switchTab('leverage')">Leverage</button><button class="tab-btn" onclick="switchTab('variance')">Variance</button><button class="tab-btn" onclick="switchTab('ledger')">Parcels</button>
   </nav>
-  <section id="tab-holdings" class="tab-content active"><div class="panel"><div class="panel-header"><div><h2>Holdings & Rebalancing</h2><p>Units &amp; cost base are derived automatically from your Parcels ledger (CMC CSV or manual buys). Cash &amp; Last Price can be edited inline.</p></div><div class="panel-actions"><button class="btn btn-cancel" onclick="document.getElementById('cmc-csv-input').click()">Import CMC CSV</button><button class="btn btn-primary" onclick="refreshPrices(true)">↻ Refresh Prices</button></div></div><div class="table-container"><table><thead><tr><th>Ticker</th><th>Sleeve</th><th>Wrapper</th><th class="num">Units</th><th class="num">Avg Cost</th><th class="num">Cost Base</th><th class="num">Last Price</th><th class="num">Value</th><th class="num">Actual</th><th class="num">Target</th><th class="num">Gap</th><th>Action</th></tr></thead><tbody id="holdings-tbody"></tbody><tfoot id="holdings-tfoot"></tfoot></table></div><div class="charts-grid"><div class="chart-box"><h3>Current vs Target Allocation</h3><div class="chart-wrapper"><canvas id="chart-allocation"></canvas></div></div><div class="chart-box"><h3>Underweight / Overweight Gap</h3><div class="chart-wrapper"><canvas id="chart-gaps"></canvas></div></div></div></div></section>
+  <section id="tab-holdings" class="tab-content active"><div class="panel"><div class="panel-header"><div><h2>Holdings & Rebalancing</h2><p>Units & cost base are derived automatically from your Parcels ledger (CMC CSV or manual buys). Cash & Last Price can be edited inline.</p></div><div class="panel-actions"><button class="btn btn-cancel" onclick="document.getElementById('cmc-csv-input').click()">Import CMC CSV</button><button class="btn btn-primary" onclick="refreshPrices(true)">↻ Refresh Prices</button></div></div><div class="table-container"><table><thead><tr><th>Ticker</th><th>Sleeve</th><th>Wrapper</th><th class="num">Units</th><th class="num">Avg Cost</th><th class="num">Cost Base</th><th class="num">Last Price</th><th class="num">Value</th><th class="num">Actual</th><th class="num">Target</th><th class="num">Gap</th><th>Action</th></tr></thead><tbody id="holdings-tbody"></tbody><tfoot id="holdings-tfoot"></tfoot></table></div><div class="charts-grid"><div class="chart-box"><h3>Current vs Target Allocation</h3><div class="chart-wrapper"><canvas id="chart-allocation"></canvas></div></div><div class="chart-box"><h3>Underweight / Overweight Gap</h3><div class="chart-wrapper"><canvas id="chart-gaps"></canvas></div></div></div></div></section>
   <section id="tab-queue" class="tab-content"><div class="panel"><div class="panel-header"><div><h2>Execution Queue</h2><p>Once holdings are recorded, each venue ranks its most underweight sleeve. Log fills through the pre-filled form.</p></div></div><div id="queue-cards-container" class="queue-grid"></div><div class="rule-callout"><h4>Execution rules</h4><ul><li>CMC: one ASX purchase per security per day under $1,000 for $0 brokerage.</li><li>Use limit orders between 11:00 AM and 2:30 PM AWST for international ETFs.</li><li>Keep DRPs off; redirect distributions and new cash to the largest positive gap.</li><li>Use buy-only rebalancing while accumulating.</li></ul></div></div></section>
-  <section id="tab-targets" class="tab-content"><div class="panel"><div class="panel-header"><div><h2>Strategic Asset Allocation</h2><p>Target weights, tolerance bands and operating wrappers. Weights sum to 100%.</p></div></div><div class="table-container"><table><thead><tr><th>Ticker</th><th>Sleeve</th><th class="num">Target</th><th>Band</th><th>Wrapper</th><th>Channel</th></tr></thead><tbody id="targets-tbody"></tbody><tfoot><tr><td colspan="2">TOTAL</td><td class="num">100.0%</td><td colspan="4">Franking in Super • Growth in Individual / FIC • Interim NAB EB</td></tr></tfoot></table></div></div></section>
+  <section id="tab-targets" class="tab-content"><div class="panel"><div class="panel-header"><div><h2>Strategic Asset Allocation</h2><p>Target weights, tolerance bands and operating wrappers. Weights sum to 100%.</p></div></div><div class="table-container"><table><thead><tr><th>Ticker</th><th>Sleeve</th><th class="num">Target</th><th>Band</th><th>Wrapper</th><th>Channel</th></tr></thead><tbody id="targets-tbody"></tbody><tfoot><tr><td colspan="2">TOTAL</td><td class="num">100.0%</td><td colspan="4">Franking in Super • Growth in Individual • Interim NAB EB</td></tr></tfoot></table></div></div></section>
   <section id="tab-leverage" class="tab-content"><div class="panel"><div class="panel-header"><div><h2>NAB Equity Builder Monitor</h2><p>Set your actual facility numbers. LVR, repayments and after-tax cost update live.</p></div></div><div class="leverage-layout"><div class="panel" style="margin:0;background:#FAFCFF"><h3 style="font-size:15px;margin-bottom:12px;color:var(--primary)">Facility</h3><table><tbody><tr><td>Facility limit</td><td class="num"><input id="eb-input-limit" class="input-cell" type="number" onchange="updateLeverageParam('limit',this.value)"></td></tr><tr><td>Drawn balance</td><td class="num"><input id="eb-input-drawn" class="input-cell" type="number" onchange="updateLeverageParam('drawn',this.value)"></td></tr><tr><td>Undrawn capacity</td><td class="num" id="eb-undrawn"></td></tr><tr><td>Secured assets (DGCE/DGVA/DGSM)</td><td class="num" id="eb-secured-val"></td></tr><tr><td>Facility LVR</td><td class="num" id="eb-live-lvr"></td></tr><tr><td>IO status</td><td class="num" id="eb-ratchet-status"></td></tr></tbody></table></div><div class="panel" style="margin:0;background:#FAFCFF"><h3 style="font-size:15px;margin-bottom:12px;color:var(--primary)">Cashflow</h3><table><tbody><tr><td>Gross rate %</td><td class="num"><input id="eb-input-rate" class="input-cell" type="number" step=".25" onchange="updateLeverageParam('rate',this.value)">%</td></tr><tr><td>Term</td><td class="num"><input id="eb-input-term" class="input-cell" type="number" onchange="updateLeverageParam('term',this.value)"> years</td></tr><tr><td>After-tax cost (39% MTR)</td><td class="num" id="eb-net-cost"></td></tr><tr><td>Monthly P&I</td><td class="num" id="eb-pmi"></td></tr><tr><td>Est. monthly distributions</td><td class="num" id="eb-distrib"></td></tr><tr><td>Monthly cashflow drag</td><td class="num" id="eb-drag"></td></tr></tbody></table></div></div></div></section>
   <section id="tab-variance" class="tab-content"><div class="panel"><div class="panel-header"><div><h2>Allocation Audit</h2><p>Live holdings value by sleeve and each sleeve's position against its target band.</p></div></div><div class="table-container"><table><thead><tr><th>Ticker</th><th>Sleeve</th><th class="num">Value</th><th class="num">Current</th><th class="num">Target</th><th class="num">Variance</th><th>Status</th></tr></thead><tbody id="variance-audit-tbody"></tbody></table></div></div></section>
   <section id="tab-ledger" class="tab-content"><div class="panel"><div class="panel-header"><div><h2>Tax Parcels Ledger</h2><p>Single source of truth for all buys. Import CMC Confirmations CSV (duplicates auto-skipped) or tap ✎/✕ to adjust.</p></div><div class="panel-actions"><button class="btn btn-cancel" onclick="document.getElementById('cmc-csv-input').click()">Import CMC CSV</button><button class="btn btn-primary" onclick="openTradeModal()">+ Record Buy</button></div></div><div class="table-container"><table><thead><tr><th>Trade</th><th>Ticker</th><th>Entity</th><th>Broker</th><th class="num">Units</th><th class="num">Price</th><th class="num">Fee</th><th class="num">Total</th><th>Parcel ID</th><th>Notes</th><th class="center">Edit</th></tr></thead><tbody id="ledger-tbody"></tbody></table></div><div class="empty-state" id="ledger-empty">No trades recorded yet — tap “Import CMC CSV” or “+ Record Buy” to load your history.</div></div></section>
 </div>
 <div id="trade-modal" class="modal-overlay"><div class="modal"><div class="modal-header-row"><h3 id="modal-title">Record Buy</h3><button class="modal-close" onclick="closeTradeModal()">×</button></div><div class="form-row"><div class="form-group"><label>Trade date</label><input id="trade-date" class="form-control" type="date"></div><div class="form-group"><label>Ticker</label><select id="trade-ticker" class="form-control" onchange="onTickerChange()"></select></div></div><div class="form-row"><div class="form-group"><label>Entity</label><select id="trade-entity" class="form-control"><option value="Personal">Individual (Personal)</option><option value="FIC">FIC (Company)</option><option value="Super">Superannuation</option><option value="Personal (EB)">Personal (EB Loan)</option></select></div><div class="form-group"><label>Broker</label><select id="trade-broker" class="form-control"><option value="CMC Invest">CMC Invest</option><option value="nabtrade">nabtrade (EB)</option><option value="Super Broker">Super Broker</option><option value="Direct Registry">Dimensional Registry</option></select></div></div><div class="form-row"><div class="form-group"><label>Order amount ($)</label><input id="trade-amount" class="form-control" inputmode="decimal" type="number" step=".01" placeholder="e.g. 995" oninput="calcUnitsFromAmount()"></div><div class="form-group"><label>Execution price ($)</label><input id="trade-price" class="form-control" inputmode="decimal" type="number" step=".01" placeholder="Fill price" oninput="calcUnitsFromAmount()"></div></div><div class="form-row"><div class="form-group"><label>Units</label><input id="trade-units" class="form-control" inputmode="decimal" type="number" step="any" oninput="calcAmountFromUnits()"></div><div class="form-group"><label>Brokerage ($)</label><input id="trade-fee" class="form-control" inputmode="decimal" type="number" step=".01" value="0" oninput="preview()"></div></div><div class="form-group"><label>Notes / funding source</label><input id="trade-notes" class="form-control" type="text" placeholder="Weekly drip, salary sacrifice, EB tranche…"></div><div class="modal-preview"><div class="modal-preview-row"><span>Units added</span><span id="preview-units">—</span></div><div class="modal-preview-row"><span>Total incl. fees</span><span id="preview-cost">—</span></div><div class="modal-preview-row"><span>Holding after change</span><span id="preview-new-units">—</span></div></div><div class="modal-actions"><button class="btn btn-cancel" onclick="closeTradeModal()">Cancel</button><button class="btn btn-primary" id="modal-submit" onclick="submitTrade()">Record & Update</button></div></div></div>
-<div id="sync-modal" class="modal-overlay"><div class="modal"><div class="modal-header-row"><h3>Cloud Sync &amp; Price Feed</h3><button class="modal-close" onclick="document.getElementById('sync-modal').classList.remove('open')">×</button></div>
-  <div class="form-group"><label>Google Sheet Price Feed URL (published CSV — prices only)</label>
-    <div class="gist-row">
-      <input id="price-feed-url" class="form-control" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" autocomplete="off" spellcheck="false">
-      <button class="btn btn-primary" type="button" onclick="savePriceFeedUrl()">Save &amp; Pull</button>
-    </div>
-  </div>
-  <p class="sync-hint">Create a Google Sheet with two columns (<code>Ticker</code>, <code>Price</code>) using <code>=GOOGLEFINANCE("ASX:DGCE","price")</code> (and <code>DGPR</code> for DFA0590AU; type DFA0107AU manually). Publish to web as CSV and paste the link above — it syncs across devices via your Gist.</p>
-  <hr class="sync-divider">
-  <p class="sync-hint">Syncs through a <strong>secret GitHub gist</strong> using your classic token (scope: <code>gist</code>). The app <strong>only ever touches the single gist ID stored on this device</strong> — it never lists or scans your other gists.</p>
+<div id="sync-modal" class="modal-overlay"><div class="modal"><div class="modal-header-row"><h3>Cloud Sync</h3><button class="modal-close" onclick="document.getElementById('sync-modal').classList.remove('open')">×</button></div>
+  <p class="sync-hint">Syncs through a <strong>secret GitHub gist</strong> using your classic token (scope: <code>gist</code>). The app <strong>only ever touches the single gist ID stored on this device</strong> — it never lists or scans your other gists. Nothing syncs until both a token and a gist ID are set.</p>
   <div class="form-group"><label>GitHub token (classic, gist scope)</label><input id="sync-token" class="form-control" type="password" placeholder="ghp_…" autocomplete="off"></div>
   <div class="form-group"><label>Gist ID — paste from another device, or leave blank to create</label>
     <div class="gist-row">
@@ -112,10 +104,10 @@
 const HKEY='perpetual_portfolio_holdings_v3',LKEY='perpetual_portfolio_leverage_v3',PKEY='perpetual_portfolio_parcels_v3';
 const TKEY='pp_sync_token',GKEY='pp_sync_gist_id',UKEY='pp_sync_updated_at',SKEY='pp_sync_last_time';
 const FKEY='pp_price_feed_url',PTKEY='pp_prices_updated_at';
-const TARGETS=[['DACE','AU Core Equity','Super',.12,.10,.14],['DAVA','AU Value','Super',.08,.06,.10],['DGCE','Global Core Equity','Individual / EB',.28,.26,.30],['DGVA','Global Value','Individual / EB',.18,.16,.20],['DGSM','Global Small Co','Individual / EB',.09,.07,.11],['AVSV','Global Small Value','Individual',.05,.03,.07],['DFA0590AU','Global High Profitability (DGPR)','Individual',.11,.09,.13],['DFA0107AU','Emerging Markets','Individual (Registry)',.08,.06,.10],['CASH','Operating Cash Buffer','Bank / Cash',.01,.005,.02]];
+const TARGETS=[['DACE','AU Core Equity','Super',.12,.10,.14],['DAVA','AU Value','Super',.08,.06,.10],['DGCE','Global Core Equity','Individual / EB',.28,.26,.30],['DGVA','Global Value','Individual / EB',.18,.16,.20],['DGSM','Global Small Co','Individual / EB',.09,.07,.11],['AVSV','Global Small Value','Individual',.05,.03,.07],['DFA0590AU','Global High Profitability (ASX: DGPR)','Individual',.11,.09,.13],['DSEM','Emerging Markets Sustainability','Individual',.08,.06,.10],['DFA0107AU','Emerging Markets Value (Legacy)','Individual (Registry)',0,0,0],['CASH','Operating Cash Buffer','Bank / Cash',.01,.005,.02]];
 const TICKER_ALIASES={DGPR:'DFA0590AU'};
-const ASX=['DACE','DAVA','DGCE','DGVA','DGSM','AVSV','DGPR'];
-const DEFAULT_H=[['DACE',0,0,0],['DAVA',0,0,0],['DGCE',0,0,0],['DGVA',0,0,0],['DGSM',0,0,0],['AVSV',0,0,0],['DFA0590AU',0,0,0],['DFA0107AU',0,0,0],['CASH',0,1,1]].map(x=>({ticker:x[0],units:x[1],cost:x[2],price:x[3]}));
+const ASX=['DACE','DAVA','DGCE','DGVA','DGSM','AVSV','DGPR','DSEM'];
+const DEFAULT_H=[['DACE',0,0,0],['DAVA',0,0,0],['DGCE',0,0,0],['DGVA',0,0,0],['DGSM',0,0,0],['AVSV',0,0,0],['DFA0590AU',0,0,0],['DSEM',0,0,0],['DFA0107AU',0,0,0],['CASH',0,1,1]].map(x=>({ticker:x[0],units:x[1],cost:x[2],price:x[3]}));
 const DEFAULT_L={limit:0,drawn:0,rate:0,term:15};
 let holdings=[],lever={},parcels=[],ca,cg,editingIndex=null,pushTimer=null;
 function cur(v){return new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(v)}
@@ -173,17 +165,17 @@ function render(){
 function edit(i,k,v){let n=parseFloat(v);if(!isNaN(n)){holdings[i][k]=n;if(k==='price')localStorage.setItem(PTKEY,String(Date.now()));save();render()}}
 function queue(){
   let rank=a=>a.sort((x,y)=>y.gap-x.gap)[0]||holdings[0];let held=holdings.filter(h=>h.units>0);
-  let cmc=rank(holdings.filter(h=>['DGCE','DGVA','DGSM','AVSV','DFA0590AU'].includes(h.ticker)));
+  let cmc=rank(holdings.filter(h=>['DGCE','DGVA','DGSM','AVSV','DFA0590AU','DSEM'].includes(h.ticker)));
   document.getElementById('kpi-next-ticker').textContent=held.length?cmc.ticker:'—';
   document.getElementById('kpi-next-engine').textContent=held.length?'CMC gap '+cur(cmc.gap):'Import CMC CSV first';
   let picks=[
     ['CMC Listed Accumulation',cmc,995,'Personal','CMC Invest','Weekly $0-brokerage drip'],
     ['Superannuation Engine',rank(holdings.filter(h=>h.ticker==='DACE'||h.ticker==='DAVA')),995,'Super','Super Broker','Concessional contribution ticket'],
     ['NAB Equity Builder',rank(holdings.filter(h=>['DGCE','DGVA','DGSM'].includes(h.ticker))),11250,'Personal (EB)','nabtrade','Geared tranche'],
-    ['Dimensional Registry',rank(holdings.filter(h=>['DFA0590AU','DFA0107AU'].includes(h.ticker))),25000,'Personal','Direct Registry','Wholesale application']
+    ['Dimensional Registry (Legacy DFA0107AU)',rank(holdings.filter(h=>h.ticker==='DFA0107AU')),25000,'Personal','Direct Registry','Legacy wholesale holding']
   ];
   let c=document.getElementById('queue-cards-container');c.innerHTML='';
-  picks.forEach(p=>{let ready=held.length&&p[1].gap>=p[2];c.innerHTML+=`<div class="queue-card ${ready?'ready':'hold'}"><div class=queue-header><span class=queue-engine-name>${p[0]}</span><span class="badge ${ready?'badge-success':'badge-warning'}">${ready?'ACTIONABLE':'MONITOR'}</span></div><div class=queue-target-ticker>${p[1].ticker}</div><div class=queue-detail-row><span class=queue-label>Dollar gap</span><span class=queue-val">${held.length?cur(p[1].gap):'—'}</span></div><div class=queue-detail-row><span class=queue-label>Order size</span><span class=queue-val>${cur(p[2])}</span></div><div class=queue-detail-row><span class=queue-label>Venue</span><span class=queue-val>${p[4]}</span></div><button class="btn btn-execute" onclick='openTradeModal(${JSON.stringify({ticker:p[1].ticker,amount:p[2],entity:p[3],broker:p[4],notes:p[5]}).replace(/'/g,'&#39;')})'>Execute This Trade →</button></div>`});
+  picks.forEach(p=>{let ready=held.length&&p[1].gap>=p[2];c.innerHTML+=`<div class="queue-card ${ready?'ready':'hold'}"><div class=queue-header><span class=queue-engine-name>${p[0]}</span><span class="badge ${ready?'badge-success':'badge-warning'}">${ready?'ACTIONABLE':'MONITOR'}</span></div><div class=queue-target-ticker>${p[1].ticker}</div><div class=queue-detail-row><span class=queue-label>Dollar gap</span><span class=queue-val>${held.length?cur(p[1].gap):'—'}</span></div><div class=queue-detail-row><span class=queue-label>Order size</span><span class=queue-val>${cur(p[2])}</span></div><div class=queue-detail-row><span class=queue-label>Venue</span><span class=queue-val>${p[4]}</span></div><button class="btn btn-execute" onclick='openTradeModal(${JSON.stringify({ticker:p[1].ticker,amount:p[2],entity:p[3],broker:p[4],notes:p[5]}).replace(/'/g,'&#39;')})'>Execute This Trade →</button></div>`});
 }
 function lev(){let sec=holdings.filter(h=>['DGCE','DGVA','DGSM'].includes(h.ticker)).reduce((a,h)=>a+h.mv,0),lvr=sec&&lever.drawn?lever.drawn/sec:0,r=lever.rate/100/12,n=lever.term*12,pmt=lever.drawn&&r?lever.drawn*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):0,dist=sec*.028/12;document.getElementById('eb-undrawn').textContent=cur(lever.limit-lever.drawn);document.getElementById('eb-secured-val').textContent=cur(sec);document.getElementById('eb-live-lvr').textContent=lvr?pct(lvr):'—';document.getElementById('kpi-lvr').textContent=lvr?pct(lvr):'—';document.getElementById('kpi-debt-val').textContent='Drawn debt: '+cur(lever.drawn);let rb=document.getElementById('eb-ratchet-status');rb.innerHTML=!lever.drawn?'<span class="badge badge-info">NO DEBT DRAWN</span>':lvr<=.3?'<span class="badge badge-success">IO ELIGIBLE (≤30% LVR)</span>':'<span class="badge badge-warning">P&I REQUIRED</span>';document.getElementById('eb-net-cost').textContent=lever.rate?(lever.rate*.61).toFixed(2)+'%':'—';document.getElementById('eb-pmi').textContent=cur(pmt);document.getElementById('eb-distrib').textContent='+'+cur(dist);document.getElementById('eb-drag').textContent=cur(pmt-dist)}
 function updateLeverageParam(k,v){let n=parseFloat(v);if(!isNaN(n)){lever[k]=n;save();lev();variance()}}
@@ -283,39 +275,58 @@ function handleCmcCsvImport(e){
   r.onload=x=>{try{let res=importCmcCsvText(x.target.result);toast(`CMC import: ${res.added} added, ${res.dupes} duplicates skipped`+(res.skipped?`, ${res.skipped} non-buy/other ignored`:''))}catch(err){alert('CMC CSV import failed: '+err.message)}};
   r.readAsText(f);e.target.value='';
 }
-function savePriceFeedUrl(){
-  let u=document.getElementById('price-feed-url').value.trim();
-  if(!u){localStorage.removeItem(FKEY);save(false);toast('Price feed URL cleared');return}
-  localStorage.setItem(FKEY,u);save(false);refreshPrices(true);
-}
+// ---- Price refresh: prices.json (GitHub Actions, same-origin) with optional custom CSV fallback ----
 async function refreshPrices(manual=true){
-  let url=priceFeedUrl();
-  if(!url){if(manual){openSyncModal();toast('Paste your published Google Sheet CSV URL first')}return{updated:0}}
+  let applied=0,src='';
   try{
-    let sep=url.includes('?')?'&':'?';
-    let r=await fetch(url+sep+'_t='+Date.now());
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    let text=await r.text();
-    let rows=parseCsvRows(text);
-    let updated=0;
-    rows.forEach(cols=>{
-      if(cols.length<2)return;
-      let tk=normTicker(cols[0]);
-      let pr=cleanNum(cols[1]);
-      if(!pr||pr<=0)return;
-      let h=holdings.find(x=>x.ticker===tk);
-      if(h&&h.ticker!=='CASH'){h.price=pr;updated++}
-    });
-    if(!updated)throw new Error('No matching tickers/prices found in CSV');
-    localStorage.setItem(PTKEY,String(Date.now()));
-    save(false);render();
-    if(manual)toast(`Prices refreshed (${updated} sleeves updated)`);
-    return{updated};
-  }catch(e){
-    if(manual)toast('Price refresh failed: '+e.message);
-    return{updated:0,error:e.message};
+    let r=await fetch('prices.json?_t='+Date.now(),{cache:'no-store'});
+    if(r.ok){
+      let d=await r.json();
+      if(d&&d.prices){
+        Object.keys(d.prices).forEach(tk=>{
+          let pr=Number(d.prices[tk]);
+          if(!(pr>0))return;
+          let h=holdings.find(x=>x.ticker===normTicker(tk));
+          if(h&&h.ticker!=='CASH'){h.price=pr;applied++}
+        });
+        if(applied){src='prices.json';if(d.updatedAt)localStorage.setItem(PTKEY,String(d.updatedAt))}
+      }
+    }
+  }catch(e){/* prices.json not deployed or offline */}
+  if(!applied){
+    let url=priceFeedUrl();
+    if(url){
+      try{
+        let sep=url.includes('?')?'&':'?';
+        let r=await fetch(url+sep+'_t='+Date.now());
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        let rows=parseCsvRows(await r.text());
+        rows.forEach(cols=>{
+          if(cols.length<2)return;
+          let tk=normTicker(cols[0]);
+          let pr=cleanNum(cols[1]);
+          if(!pr||pr<=0)return;
+          let h=holdings.find(x=>x.ticker===tk);
+          if(h&&h.ticker!=='CASH'){h.price=pr;applied++}
+        });
+        if(!applied)throw new Error('no matching tickers in feed');
+        src='custom feed';
+        localStorage.setItem(PTKEY,String(Date.now()));
+      }catch(e){
+        if(manual)toast('Price refresh failed: '+e.message);
+        return{updated:0};
+      }
+    }
   }
+  if(!applied){
+    if(manual)toast('No price source available — prices.json is created by the GitHub Action (see README), or set a custom feed URL');
+    return{updated:0};
+  }
+  save(false);render();
+  if(manual)toast(`Prices refreshed from ${src} (${applied} sleeves)`);
+  return{updated:applied};
 }
+// ---- Cloud sync via GitHub gist (manual-only: no account-wide scanning, ever) ----
 const GIST_DESC='Perpetual Portfolio Sync',GIST_FILE='portfolio.json',API='https://api.github.com';
 function token(){return localStorage.getItem(TKEY)||''}
 function gistId(){return localStorage.getItem(GKEY)||''}
@@ -325,7 +336,7 @@ function ghHeaders(extra={}){return Object.assign({Authorization:'Bearer '+token
 function updateSyncStatus(msg,err){let el=document.getElementById('sync-status');el.textContent=msg;el.style.background=err?'var(--danger-bg)':'#F1F5F9'}
 function parseGistIdInput(v){v=(v||'').trim();if(!v||v==='—')return null;if(v.includes('gist.github.com')){const parts=v.split('/').filter(Boolean);return parts[parts.length-1]||null}return v}
 function copyGistId(){let g=gistId();if(!g)return toast('No gist ID on this device yet');let f=document.getElementById('sync-gistid');f.value=g;if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(g).then(()=>toast('Gist ID copied'),()=>toast('Copy the ID from the field'))}else{try{document.execCommand('copy');toast('Gist ID copied')}catch(e){toast('Copy the ID from the field')}}}
-function openSyncModal(){document.getElementById('price-feed-url').value=priceFeedUrl();document.getElementById('sync-token').value=token();document.getElementById('sync-gistid').value=gistId()||'';let last=localStorage.getItem(SKEY);updateSyncStatus(token()?('Connected'+(last?' • last sync '+new Date(+last).toLocaleString():' • not synced yet')):'Not connected');document.getElementById('sync-modal').classList.add('open')}
+function openSyncModal(){document.getElementById('sync-token').value=token();document.getElementById('sync-gistid').value=gistId()||'';let last=localStorage.getItem(SKEY);updateSyncStatus(token()?('Connected'+(last?' • last sync '+new Date(+last).toLocaleString():' • not synced yet')):'Not connected');document.getElementById('sync-modal').classList.add('open')}
 async function createGist(){let r=await fetch(API+'/gists',{method:'POST',keepalive:true,headers:ghHeaders(),body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify(payload())}}})});if(!r.ok){let d=await r.json().catch(()=>({}));throw new Error(d.message||'Could not create gist ('+r.status+')')}let d=await r.json();localStorage.setItem(GKEY,d.id);return d.id}
 async function pushCloud(manual=false){if(!token()){if(manual)toast('Add a token first');return}if(!gistId()){if(manual)toast('No gist ID set — open ☁ Sync to link or create one');return}try{updateSyncStatus('Pushing…');let p=payload();let r=await fetch(API+'/gists/'+gistId(),{method:'PATCH',keepalive:true,headers:ghHeaders(),body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(p)}}})});if(!r.ok){let d=await r.json().catch(()=>({}));throw new Error(d.message||'Push failed ('+r.status+')')}localStorage.setItem(UKEY,String(p.updatedAt));localStorage.setItem(SKEY,String(Date.now()));updateSyncStatus('Connected • pushed '+new Date().toLocaleTimeString());if(manual)toast('Pushed to cloud')}catch(e){updateSyncStatus('Error: '+e.message,true);if(manual)toast('Sync error: '+e.message)}}
 async function pullCloud(adopt=true,manual=false){if(!token()){if(manual)toast('Add a token first');return null}if(!gistId()){updateSyncStatus('No gist ID set on this device — open ☁ Sync and paste one, or create a new store');if(manual)toast('No gist ID set');return null}try{updateSyncStatus('Pulling…');let r=await fetch(API+'/gists/'+gistId(),{headers:ghHeaders()});if(!r.ok)throw new Error('Pull failed ('+r.status+')');let d=await r.json();let file=d.files&&d.files[GIST_FILE];if(!file||!file.content)throw new Error('Gist has no portfolio.json');let p=JSON.parse(file.content);if(adopt&&(p.updatedAt||0)>localUpdated()){holdings=p.holdings||structuredClone(DEFAULT_H);lever=p.leverage||structuredClone(DEFAULT_L);parcels=p.parcels||[];if(p.priceFeedUrl)localStorage.setItem(FKEY,p.priceFeedUrl);if(p.pricesUpdatedAt)localStorage.setItem(PTKEY,String(p.pricesUpdatedAt));if(parcels.length)recalcHoldingsFromParcels();localStorage.setItem(UKEY,String(p.updatedAt||0));save(false);for(const k of ['limit','drawn','rate','term'])document.getElementById('eb-input-'+k).value=lever[k];render();ledger();toast('Loaded latest data from cloud')}localStorage.setItem(SKEY,String(Date.now()));updateSyncStatus('Connected • pulled '+new Date().toLocaleTimeString());return p}catch(e){updateSyncStatus('Error: '+e.message,true);if(manual)toast('Sync error: '+e.message);return null}}
@@ -336,7 +347,7 @@ if(manual){try{updateSyncStatus('Checking gist '+manual.slice(0,12)+'…');let v
 if(gistId()){try{updateSyncStatus('Connecting…');let p=await pullCloud(true,false);if(p&&(p.updatedAt||0)<localUpdated())await pushCloud(false);toast('Connected');openSyncModal()}catch(e){updateSyncStatus('Error: '+e.message,true);toast('Could not connect: '+e.message)}return}
 if(confirm('No gist ID entered. Create a NEW cloud store on your GitHub account?\n\nChoose Cancel if this device should link to an existing one — paste its gist ID instead.')){try{updateSyncStatus('Creating cloud store…');await createGist();await pushCloud(false);toast('Connected — cloud store created');openSyncModal()}catch(e){updateSyncStatus('Error: '+e.message,true);toast('Could not create: '+e.message)}}else{updateSyncStatus('Paste the gist ID from your other device, then tap Save & Connect')}}
 function disconnectSync(){if(!confirm('Disconnect cloud sync on this device? (Your data stays here; the gist is not deleted.)'))return;localStorage.removeItem(TKEY);localStorage.removeItem(GKEY);updateSyncStatus('Not connected');document.getElementById('sync-token').value='';document.getElementById('sync-gistid').value='';toast('Sync disconnected')}
-async function initSync(){if(!token()||!gistId())return;try{let p=await pullCloud(true,false);if(p&&(p.updatedAt||0)<localUpdated())await pushCloud(false)}catch(e){/* stay on local data */}}
+async function initSync(){if(!token()||!gistId())return;try{let p=await pullCloud(true,false);if(p&&(p.updatedAt||0)<localUpdated())await pushCloud(false)}catch(e){}}
 function exportDataToJSON(){let d=encodeURIComponent(JSON.stringify({holdings,leverage:lever,parcels,priceFeedUrl:priceFeedUrl(),pricesUpdatedAt:pricesUpdatedAt()},null,2)),a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+d;a.download='portfolio-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('Backup exported')}
 function handleFileImport(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=x=>{try{let d=JSON.parse(x.target.result);if(!d.holdings)throw Error();holdings=d.holdings;lever=d.leverage||lever;parcels=d.parcels||[];if(d.priceFeedUrl)localStorage.setItem(FKEY,d.priceFeedUrl);if(parcels.length)recalcHoldingsFromParcels();save(false);render();ledger();toast('Backup imported')}catch(_){alert('That is not a valid portfolio backup.')}};r.readAsText(f);e.target.value=''}
 document.addEventListener('DOMContentLoaded',()=>{load();targets();render();ledger();initSync();document.getElementById('trade-modal').addEventListener('click',e=>{if(e.target.id==='trade-modal')closeTradeModal()});document.getElementById('sync-modal').addEventListener('click',e=>{if(e.target.id==='sync-modal')e.target.classList.remove('open')})});window.addEventListener('beforeunload',()=>{save(false);if(token()&&gistId())pushCloud(false)});
